@@ -34,6 +34,7 @@ def create_zhaoou_restaurant_name_mapping():
         "客家班（大良悦然店）":"大良悦然店",
         "客家班（北滘悦然广场店）":"北滘美的店",
         "德润素食中山八店":"德润素食中山八店",
+        "客家班·客家菜(长安万科店)" : "长安万科店",
     }
     return mapping
 
@@ -43,17 +44,21 @@ def process_zhaoou_data(file_paths):
     
     # reading excel file
     file_path = file_paths[0]
-    file_path1 = file_paths[1]
+    file_path_gz = file_paths[1]
+    file_path_dg = file_paths[2]
     df = pd.read_excel(file_path, sheet_name='验码明细记录', skiprows=1, header=0)
-    df1 = pd.read_excel(file_path1, sheet_name='验码明细记录', skiprows=1, header=0)
+    df_gz = pd.read_excel(file_path_gz, sheet_name='验码明细记录', skiprows=1, header=0)
+    df_dg = pd.read_excel(file_path_dg, sheet_name='验码明细记录', skiprows=1, header=0)
+    
     print(f"File {file_path} data shape: {df.shape}")
-    print(f"File {file_path1} data shape: {df1.shape}")
+    print(f"File {file_path_gz} data shape: {df_gz.shape}")
+    print(f"File {file_path_dg} data shape: {df_dg.shape}")
     # Filter for different 商品名称 (客家班·筒骨洪湖莲藕煲一份(单品))
-    LO_df1 = df1[df1['商品名称'] == '客家班·筒骨洪湖莲藕煲一份(单品)'].copy()        
+    LO_df_gz = df_gz[df_gz['商品名称'] == '客家班·筒骨洪湖莲藕煲一份(单品)'].copy()        
     
     df['门店名称'] = '德润素食中山八店'
     
-    all_dfs = [df, LO_df1]
+    all_dfs = [df, LO_df_gz, df_dg]
     # Combine all dataframes
     zhaoou_df = pd.concat(all_dfs, ignore_index=True)
     print(f"Combined data shape: {zhaoou_df.shape}")

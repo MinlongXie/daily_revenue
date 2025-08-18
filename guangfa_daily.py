@@ -12,12 +12,18 @@ def create_guangfa_restaurant_name_mapping():
         "客家班（南沙悠方天地店）":"南沙悠方店",
         "客家班(万民城MOCITY店)":"大石万民店",
         "客家班（南沙环宇城店）":"南沙环宇城店",
+        "客家班（海珠新都荟城光荟店）":"东晓南店",
         "客家班（江燕路万科里店）":"江燕万科里店",
         "客家班(芳村荔胜广百广场店)":"芳村荔胜店",
         "客家班（万国奥特莱斯店）":"海珠万国店",
         "客家班（越秀流花中心店）":"越秀流花中心店",
         "客家班（恒宝广场店）":"荔湾恒宝广场店",
+        "客家班（扬滔广场店）":"陈家祠扬韬店",
+        "客家班(同和金铂天地店)":"同和金铂店",
+        "客家班·客家菜（万达广场店）":"清远万达店",
         "客家班（广州融创茂店）":"花都融创店",
+        "客家班（嘉禾金铂天地店）":"嘉禾金铂店",
+        "客家班·客家菜(顺盈时代广场店)":"清远顺盈店",
     }
     return mapping
 
@@ -35,6 +41,8 @@ def process_guangfa_data(file_paths):
     for file_path in file_paths:
         print(f"Reading file: {file_path}")
         df = pd.read_excel(file_path)
+        df = df.iloc[:-11]
+        df = df.dropna(thresh=15)
         print(f"File {file_path} data shape: {df.shape}")
         all_dfs.append(df)
     

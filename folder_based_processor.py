@@ -15,6 +15,7 @@ from catego import group_similar_items
 from openpyxl import load_workbook
 from openpyxl.styles import PatternFill
 from guangfa_daily import process_guangfa_data
+from meiwei_daily import process_meiwei_data
 
 
 def get_restaurant_folders():
@@ -35,13 +36,13 @@ def get_restaurant_folders():
                 files = os.listdir(folder_path)
                 
                 # Check for main restaurant summary file
-                restaurant_files = [f for f in files if '单店日报明细一览表' in f and f.endswith('.xlsx')]
+                restaurant_files = [f for f in files if '单店日报明细一览表' in f and f.endswith('.xlsm')]
                 
                 # Check for platform data subfolder
                 platform_subfolder = None
                 for subitem in files:
                     subpath = os.path.join(folder_path, subitem)
-                    if os.path.isdir(subpath) and '平台资料' in subitem:
+                    if os.path.isdir(subpath) and '平台' in subitem:
                         platform_subfolder = subpath
                         break
                 
@@ -73,7 +74,7 @@ def build_restaurant_file_paths(base_folder):
     files = os.listdir(base_folder)
     restaurant_file = None
     for f in files:
-        if '单店日报明细一览表' in f and f.endswith('.xlsx'):
+        if '单店日报明细一览表' in f and f.endswith('.xlsm'):
             restaurant_file = os.path.join(base_folder, f)
             break
     
@@ -84,7 +85,7 @@ def build_restaurant_file_paths(base_folder):
     platform_folder = None
     for item in files:
         item_path = os.path.join(base_folder, item)
-        if os.path.isdir(item_path) and '平台资料' in item:
+        if os.path.isdir(item_path) and '平台' in item:
             platform_folder = item_path
             break
     
@@ -103,6 +104,7 @@ def build_restaurant_file_paths(base_folder):
         'xianshang_file': os.path.join(platform_folder, "微信支付宝线上.xlsx"),
         'fuyou_file': os.path.join(platform_folder, "富友.csv"),
         'chongzhi_file': os.path.join(platform_folder, "充值明细.xlsx"),
+        'meiwei_file': os.path.join(platform_folder, "美味.csv"),
     }
     
     # Multi-file lists
@@ -124,7 +126,20 @@ def build_restaurant_file_paths(base_folder):
     
     file_paths['zhaoou_file'] = [
         os.path.join(platform_folder, "德润素食招行门店数据统计.xlsx"),
-        os.path.join(platform_folder, "广州客家班招行门店数据统计.xlsx")
+        os.path.join(platform_folder, "广州客家班招行门店数据统计.xlsx"),
+        os.path.join(platform_folder, "东莞招行门店数据统计.xlsx")
+    ]
+    
+    file_paths['guangfa_file'] = [
+        os.path.join(platform_folder, "广发.xlsx"),
+        os.path.join(platform_folder, "广发大石万民城.xlsx"),
+        os.path.join(platform_folder, "广发芳村荔胜广场.xlsx"),
+        os.path.join(platform_folder, "广发恒宝广场.xlsx"),
+        os.path.join(platform_folder, "广发流花中心.xlsx"),
+        os.path.join(platform_folder, "广发清远顺盈.xlsx"),
+        os.path.join(platform_folder, "广发清远万达.xlsx"),
+        os.path.join(platform_folder, "广发融创、江燕万科里、万国广场、南沙万达、海珠城光荟.xlsx"),
+        os.path.join(platform_folder, "广发同和金铂.xlsx"),
     ]
 
     return file_paths
@@ -186,7 +201,7 @@ def choose_restaurant_folder():
     if not folders:
         print("当前目录下没有找到包含餐厅数据的文件夹。")
         print("请确保文件夹包含:")
-        print("- 单店日报明细一览表.xlsx")
+        print("- 单店日报明细一览表.xlsm")
         print("- 平台资料文件夹 (包含抖音.xlsx, 美团买单.xlsx等)")
         return None
     
@@ -291,6 +306,10 @@ def process_restaurant_folder(folder_path):
             print("Processing guangfa data...")
             platform_data['guangfa'] = process_guangfa_data(existing_files.get('guangfa_file'))
 
+        if existing_files.get('meiwei_file'):
+            print("Processing meiwei data...")
+            platform_data['meiwei'] = process_meiwei_data(existing_files.get('meiwei_file'))
+
         # Create output directory
         output_dir = f"{folder_name}_日明细对照"
         os.makedirs(output_dir, exist_ok=True)
@@ -373,6 +392,10 @@ def process_restaurant_folder(folder_path):
             if 'guangfa' in platform_data and restaurant_name in platform_data['guangfa']:
                 updated_df = add_platform_row(updated_df, restaurant_name, '广发平台核销', 
                                             platform_data['guangfa'][restaurant_name], date_columns)
+
+            if 'meiwei' in platform_data and restaurant_name in platform_data['meiwei']:
+                updated_df = add_platform_row(updated_df, restaurant_name, '美味平台核销', 
+                                            platform_data['meiwei'][restaurant_name], date_columns)
                 
             # Remove columns where the column name is NaN
             if len(updated_df.columns) > 4:
@@ -391,6 +414,7 @@ def process_restaurant_folder(folder_path):
                             "招商一招过平台核销",
                             "招商莲藕|素食平台核销",
                             "广发平台核销",
+                            "美味平台核销",
             ]
 
             # Get all indices for these projects
@@ -423,6 +447,8 @@ def process_restaurant_folder(folder_path):
                           "|__富有相关_合计/平台差异",
                           "|__银行卡相关_合计/平台差异",
                           "|__广发相关_合计/平台差异",
+                          "|__美味相关_合计/平台差异",
+                          
             ]
             
             # Load the workbook and apply formatting
