@@ -32,8 +32,10 @@ def create_unionpay_restaurant_name_mapping():
         "89844015812ACVU":"南沙大涌星河店",
         "89844015812ACVT":"南沙大涌星河店",
         "898441906363458":"长安万科店",
+        "898441906363457": "长安万科店",
         "898440158129354":"松山湖店",
         "898440158128111":"松山湖店",
+        "898440158129355":"松山湖店",
         "898440158129848":"寮步万润店",
         "898440158129847":"寮步万润店",
         "89844015812ACXW":"北滘美的店",
@@ -43,6 +45,9 @@ def create_unionpay_restaurant_name_mapping():
         "898440658124382":"花都融创店",
         "898440658125100":"花都来又来店",
         "898440658125099":"花都来又来店",
+        "898440100002241":"南沙万达店",
+        "898440100002240":"南沙万达店",
+        "898440100002239":"南沙万达店",
         "898440658125017":"南沙万达店",
         "898440658125016":"南沙万达店",
         "907445812100095":"南沙万达店",
@@ -88,6 +93,9 @@ def create_unionpay_restaurant_name_mapping():
         "89844015812ADNH":"南沙环宇城店",
         "89844015812ADNI":"南沙环宇城店",
         "89844015812ADNG":"南沙环宇城店",
+        "8984401581ZADNG": "南沙环宇城店",
+        "104448858124980": "番禺华丰汇店",
+
     }
     return mapping
 
@@ -112,8 +120,8 @@ def process_unionpay_data(file_paths):
     combined_df = pd.concat(all_dfs, ignore_index=True)
     print(f"Combined data shape: {combined_df.shape}")
 
-    # Filter for successful transactions (消费, excluding 消费撤消)
-    succ_df = combined_df[combined_df['交易类型'] == '消费'].copy()
+    # Filter for successful transactions (消费, excluding 消费撤消), don't need to filte (08/21/2025)
+    succ_df = combined_df.copy()
     
     succ_df['商户编号'] = succ_df['商户编号'].astype('string')
     mapping = create_unionpay_restaurant_name_mapping()

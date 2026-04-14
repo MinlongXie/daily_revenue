@@ -9,7 +9,7 @@ def create_douyin_restaurant_name_mapping():
     """
     mapping = {
         "客家班·客家菜(东莞寮步万润店)": "寮步万润店",
-        "四哥柠檬酸菜鱼(万润广场店)": "四哥酸菜鱼",
+        "四哥柠檬酸菜鱼(万润广场店)": "寮步万润店",
         "客家班·客家菜(东莞大朗里悦里店)": "大朗里悦里店",
         "客家班·客家菜(东莞长安万科店)": "长安万科店",
         "客家班·客家菜(虎门万达店)": "虎门万达店",
@@ -42,7 +42,8 @@ def create_douyin_restaurant_name_mapping():
         "客家班·客家菜(禅城新DNA店)": "佛山禅城新DNA店",
         "客家班·客家菜(大良悦然广场店)": "大良悦然店",
         "客家班·客家菜(顺德美的店)": "北滘美的店",
-        "客家班·臻选客家菜(流花中心店)": "越秀流花中心店"
+        "客家班·臻选客家菜(流花中心店)": "越秀流花中心店",
+        "客家班客家菜(东城万达店)" : "东城万达店"
     }
     return mapping
 
@@ -81,8 +82,8 @@ def process_douyin_data(file_paths):
     combined_df['核销时间'] = pd.to_datetime(combined_df['核销时间'])
     combined_df['date'] = combined_df['核销时间'].dt.date
     
-    # Filter for different 券码状态 (已核销 or 已撤销核销)
-    succ_df = combined_df[combined_df['券码状态'] == '已核销'].copy()   
+    # Filter for different 核销状态 (已核销 or 已撤销核销)
+    succ_df = combined_df[combined_df['核销状态'] == '已核销'].copy()   
     
     grouped = {}
     for restaurant in succ_df['mapped_restaurant'].unique():
@@ -90,6 +91,54 @@ def process_douyin_data(file_paths):
         daily_summary = restaurant_data.groupby('date')['订单实收'].sum().reset_index()
         daily_summary.columns = ['date', 'amount']
         grouped[restaurant] = daily_summary
-        print(f"Douyin {restaurant}: {daily_summary['amount'].sum():.2f}")
+        print(f"Douyin Quan {restaurant}: {daily_summary['amount'].sum():.2f}")
+    
+    return grouped
+
+def process_douyin_maidan_data(file_paths):
+    """Process Douyin Maidan data"""
+    print("Processing Douyin Maidan data...")
+
+    # Handle both single file and multiple files
+    if isinstance(file_paths, str):
+        file_paths = [file_paths]
+    
+    all_dfs = []
+    
+    # Read all Excel files
+    for file_path in file_paths:
+        print(f"Reading file: {file_path}")
+        df = pd.read_excel(file_path, sheet_name='买单订单')
+        print(f"File {file_path} data shape: {df.shape}")
+        all_dfs.append(df)
+    
+    # Combine all dataframes
+    combined_df = pd.concat(all_dfs, ignore_index=True)
+    print(f"Combined data shape: {combined_df.shape}")
+    
+    mapping = create_douyin_restaurant_name_mapping()
+    combined_df['mapped_restaurant'] = combined_df['买单门店名称'].map(mapping)
+    
+    # Filter out unmapped restaurants
+    unmapped = combined_df[combined_df['mapped_restaurant'].isna()]
+    if len(unmapped) > 0:
+        print(f"Warning: {len(unmapped)} unmapped Douyin merchants:")
+        print(unmapped['买单门店名称'].unique())    
+    
+    combined_df = combined_df.dropna(subset=['mapped_restaurant'])
+      
+    combined_df['买单时间'] = pd.to_datetime(combined_df['买单时间'])
+    combined_df['date'] = combined_df['买单时间'].dt.date 
+
+    # Filter for different 订单状态 (已完成 or 已完成(有退款))
+    succ_df = combined_df[combined_df['订单状态'] == '已完成'].copy()  
+    
+    grouped = {}
+    for restaurant in succ_df['mapped_restaurant'].unique():
+        restaurant_data = succ_df[succ_df['mapped_restaurant'] == restaurant]
+        daily_summary = restaurant_data.groupby('date')['尾款实收'].sum().reset_index()
+        daily_summary.columns = ['date', 'amount']
+        grouped[restaurant] = daily_summary
+        print(f"Douyin Maidan {restaurant}: {daily_summary['amount'].sum():.2f}")
     
     return grouped

@@ -2,14 +2,14 @@ import pandas as pd
 
 def categorize_project_name(name):
     name_str = str(name)
-        
-    # 抖音 (Douyin) categories
-    if '抖音' in name_str:
-        return '抖音相关'
-        
+
     # 广场 (Square) categories  
-    elif any(x in name_str for x in ['广场', '物业']):
+    if any(x in name_str for x in ['广场', '物业']):
         return '广场相关'
+    
+    # 抖音 (Douyin) categories
+    elif '抖音' in name_str:
+        return '抖音相关'
         
     # 饿了么 (Ele.me) categories
     elif '饿了么' in name_str:
@@ -48,7 +48,7 @@ def categorize_project_name(name):
         
     # 兴业 categories
     elif '兴业' in name_str:
-        return '兴业买单相关'
+        return '兴业相关'
         
     # 招商 categories
     elif '招商' in name_str:
@@ -84,9 +84,17 @@ def categorize_project_name(name):
         else:
             return '微信其他'
         
-    # 银行卡 categories
+    # 京东 categories
     elif any(x in name_str for x in ['京东', '自外卖']):
         return '京东相关'
+    
+    # 交行 categories
+    elif '交行' in name_str:
+        return '交行相关'
+    
+    # 高德 categories
+    elif '高德' in name_str:
+        return '高德相关'
             
     # Keep original name for others
     else:

@@ -2,7 +2,7 @@ import os
 import pandas as pd
 from pathlib import Path
 from restaurant_excel_processor import process_restaurant_data, add_platform_row
-from douyin_daily import process_douyin_data
+from douyin_daily import process_douyin_data, process_douyin_maidan_data
 from meituan_daily import process_meituan_groupbuy_data, process_meituan_pay_data
 from jiezhang_daily import process_alipay_data, process_wechat_data
 from yinlian_daily import process_unionpay_data
@@ -16,6 +16,12 @@ from openpyxl import load_workbook
 from openpyxl.styles import PatternFill
 from guangfa_daily import process_guangfa_data
 from meiwei_daily import process_meiwei_data
+from xinye_daily import process_xinye_pay_data
+from xinyequan_daily import process_xinyequan_pay_data
+from xfquan_daily import process_xfquan_data
+from yinlian_daily_hfh import process_unionpay_data_hfh
+from jiaotong_daily import process_jiaotong_data
+from gaode_daily import process_gaode_data
 
 
 def get_restaurant_folders():
@@ -99,18 +105,31 @@ def build_restaurant_file_paths(base_folder):
     file_paths = {
         'restaurant_file': restaurant_file,
         'meituan_pay_file': os.path.join(platform_folder, "美团买单.xlsx"),
-        'meituan_groupbuy_file': os.path.join(platform_folder, "美团券.xlsx"),
         'jiezhang_file': os.path.join(platform_folder, "微信支付宝结账.csv"),
         'xianshang_file': os.path.join(platform_folder, "微信支付宝线上.xlsx"),
         'fuyou_file': os.path.join(platform_folder, "富友.csv"),
         'chongzhi_file': os.path.join(platform_folder, "充值明细.xlsx"),
         'meiwei_file': os.path.join(platform_folder, "美味.csv"),
+        'xinye_file' : os.path.join(platform_folder, "兴业买单.xlsx"),
+        'xinyequan_file' : os.path.join(platform_folder, "兴业券.xlsx"),
+        'xfquan_file' : os.path.join(platform_folder, "消费券.xlsx"),
+        #'yinlian_hfh_file' : os.path.join(platform_folder, "华丰汇银联.xlsx"),
+        "jiaotong_file" : os.path.join(platform_folder, "交行.csv"),
+        "gaode_file" : os.path.join(platform_folder, "高德.xlsx"),
+        "douyin_maidan_file" : os.path.join(platform_folder, "抖音买单.xlsx"),
+        
     }
     
     # Multi-file lists
-    file_paths['douyin_file'] = [
-        os.path.join(platform_folder, "抖音.xlsx"),
-        os.path.join(platform_folder, "抖音素菜馆.xlsx")
+    file_paths['douyin_quan_file'] = [
+        os.path.join(platform_folder, "抖音券.xlsx"),
+        os.path.join(platform_folder, "抖音素菜馆.xlsx"),
+        os.path.join(platform_folder, "抖音四哥酸菜鱼.xlsx")
+    ]
+    
+    file_paths['meituan_groupbuy_file'] = [
+        os.path.join(platform_folder, "美团券.xlsx"),
+        os.path.join(platform_folder, "美团券四哥酸菜鱼.xlsx")
     ]
     
     file_paths['yinlian_file'] = [
@@ -120,26 +139,25 @@ def build_restaurant_file_paths(base_folder):
     
     file_paths['zhaoshang_file'] = [
         os.path.join(platform_folder, "佛山一招过.xls"),
-        os.path.join(platform_folder, "广州客家班一招过.xls"),
+        os.path.join(platform_folder, "广州一招过.xls"),
         os.path.join(platform_folder, "东莞一招过.xls")
     ]
     
     file_paths['zhaoou_file'] = [
         os.path.join(platform_folder, "德润素食招行门店数据统计.xlsx"),
         os.path.join(platform_folder, "广州客家班招行门店数据统计.xlsx"),
-        os.path.join(platform_folder, "东莞招行门店数据统计.xlsx")
+        os.path.join(platform_folder, "东莞招行门店数据统计.xlsx"),
+        os.path.join(platform_folder, "佛山客家班招行门店数据统计.xlsx"),
     ]
     
     file_paths['guangfa_file'] = [
-        os.path.join(platform_folder, "广发.xlsx"),
-        os.path.join(platform_folder, "广发大石万民城.xlsx"),
-        os.path.join(platform_folder, "广发芳村荔胜广场.xlsx"),
-        os.path.join(platform_folder, "广发恒宝广场.xlsx"),
-        os.path.join(platform_folder, "广发流花中心.xlsx"),
         os.path.join(platform_folder, "广发清远顺盈.xlsx"),
         os.path.join(platform_folder, "广发清远万达.xlsx"),
-        os.path.join(platform_folder, "广发融创、江燕万科里、万国广场、南沙万达、海珠城光荟.xlsx"),
-        os.path.join(platform_folder, "广发同和金铂.xlsx"),
+        os.path.join(platform_folder, "广发天河欢乐颂.xlsx"),
+        os.path.join(platform_folder, "广发大石万民城.xlsx"),
+        os.path.join(platform_folder, "广发恒宝广场.xlsx"),
+        os.path.join(platform_folder, "广发荔胜广场.xlsx"),
+        os.path.join(platform_folder, "广发流花中心.xlsx"),
     ]
 
     return file_paths
@@ -256,9 +274,13 @@ def process_restaurant_folder(folder_path):
         # Process platform data
         platform_data = {}
         
-        if existing_files.get('douyin_file'):
+        if existing_files.get('douyin_quan_file'):
             print("Processing Douyin data...")
-            platform_data['douyin'] = process_douyin_data(existing_files.get('douyin_file'))
+            platform_data['douyin_quan'] = process_douyin_data(existing_files.get('douyin_quan_file'))
+
+        if existing_files.get('douyin_maidan_file'):
+            print("Processing Douyin Maidan data...")
+            platform_data['douyin_maidan'] = process_douyin_maidan_data(existing_files.get('douyin_maidan_file'))
         
         if existing_files.get('meituan_pay_file'):
             print("Processing Meituan pay data...")
@@ -273,6 +295,10 @@ def process_restaurant_folder(folder_path):
             platform_data['jiezhang_wechat'] = process_wechat_data(existing_files.get('jiezhang_file'))
             platform_data['jiezhang_alipay'] = process_alipay_data(existing_files.get('jiezhang_file'))
         
+        if existing_files.get('yinlian_hfh_file'):
+            print("Processing Yinlian_hfh data...")
+            platform_data['yinlian_hfh'] = process_unionpay_data_hfh(existing_files.get('yinlian_hfh_file'))
+
         if existing_files.get('yinlian_file'):
             print("Processing Yinlian data...")
             platform_data['yinlian'] = process_unionpay_data(existing_files.get('yinlian_file'))
@@ -310,6 +336,26 @@ def process_restaurant_folder(folder_path):
             print("Processing meiwei data...")
             platform_data['meiwei'] = process_meiwei_data(existing_files.get('meiwei_file'))
 
+        if existing_files.get('xinye_file'):
+            print("Processing xinye data...")
+            platform_data['xinye'] = process_xinye_pay_data(existing_files.get('xinye_file'))
+
+        if existing_files.get('xinyequan_file'):
+            print("Processing xinyequan data...")
+            platform_data['xinyequan'] = process_xinyequan_pay_data(existing_files.get('xinyequan_file'))
+
+        if existing_files.get('xfquan_file'):
+            print("Processing xfquan data...")
+            platform_data['xfquan'] = process_xfquan_data(existing_files.get('xfquan_file'))
+            
+        if existing_files.get('jiaotong_file'):
+            print("Processing jiaotong data...")
+            platform_data['jiaotong'] = process_jiaotong_data(existing_files.get('jiaotong_file'))
+            
+        if existing_files.get('gaode_file'):
+            print("Processing gaode data...")
+            platform_data['gaode'] = process_gaode_data(existing_files.get('gaode_file'))
+            
         # Create output directory
         output_dir = f"{folder_name}_日明细对照"
         os.makedirs(output_dir, exist_ok=True)
@@ -325,9 +371,13 @@ def process_restaurant_folder(folder_path):
                            and (any(char.isdigit() for char in str(col)) if isinstance(col, str) else False)]
             
             # Add platform rows
-            if 'douyin' in platform_data and restaurant_name in platform_data['douyin']:
-                updated_df = add_platform_row(updated_df, restaurant_name, '抖音平台核销', 
-                                            platform_data['douyin'][restaurant_name], date_columns)
+            if 'douyin_quan' in platform_data and restaurant_name in platform_data['douyin_quan']:
+                updated_df = add_platform_row(updated_df, restaurant_name, '抖音券平台核销', 
+                                            platform_data['douyin_quan'][restaurant_name], date_columns)
+
+            if 'douyin_maidan' in platform_data and restaurant_name in platform_data['douyin_maidan']:
+                updated_df = add_platform_row(updated_df, restaurant_name, '抖音买单平台核销', 
+                                            platform_data['douyin_maidan'][restaurant_name], date_columns)                
             
             if 'meituan_pay' in platform_data and restaurant_name in platform_data['meituan_pay']:
                 updated_df = add_platform_row(updated_df, restaurant_name, '美团结账平台核销', 
@@ -348,6 +398,10 @@ def process_restaurant_folder(folder_path):
             if 'yinlian' in platform_data and restaurant_name in platform_data['yinlian']:
                 updated_df = add_platform_row(updated_df, restaurant_name, '银联平台核销', 
                                             platform_data['yinlian'][restaurant_name], date_columns)
+                
+            if 'yinlian_hfh' in platform_data and restaurant_name in platform_data['yinlian_hfh']:
+                updated_df = add_platform_row(updated_df, restaurant_name, '银联华丰汇平台核销', 
+                                            platform_data['yinlian_hfh'][restaurant_name], date_columns)
                 
             if 'xianshang_wechat' in platform_data and restaurant_name in platform_data['xianshang_wechat']:
                 updated_df = add_platform_row(updated_df, restaurant_name, '微信线上平台核销', 
@@ -396,13 +450,34 @@ def process_restaurant_folder(folder_path):
             if 'meiwei' in platform_data and restaurant_name in platform_data['meiwei']:
                 updated_df = add_platform_row(updated_df, restaurant_name, '美味平台核销', 
                                             platform_data['meiwei'][restaurant_name], date_columns)
+
+            if 'xinye' in platform_data and restaurant_name in platform_data['xinye']:
+                updated_df = add_platform_row(updated_df, restaurant_name, '兴业买单平台核销', 
+                                            platform_data['xinye'][restaurant_name], date_columns)
+                
+            if 'xinyequan' in platform_data and restaurant_name in platform_data['xinyequan']:
+                updated_df = add_platform_row(updated_df, restaurant_name, '兴业券平台核销', 
+                                            platform_data['xinyequan'][restaurant_name], date_columns) 
+                  
+            if 'xfquan' in platform_data and restaurant_name in platform_data['xfquan']:
+                updated_df = add_platform_row(updated_df, restaurant_name, '消费券平台核销', 
+                                            platform_data['xfquan'][restaurant_name], date_columns)   
+                
+            if 'jiaotong' in platform_data and restaurant_name in platform_data['jiaotong']:
+                updated_df = add_platform_row(updated_df, restaurant_name, '交行平台核销', 
+                                            platform_data['jiaotong'][restaurant_name], date_columns)   
+
+            if 'gaode' in platform_data and restaurant_name in platform_data['gaode']:
+                updated_df = add_platform_row(updated_df, restaurant_name, '高德平台核销', 
+                                            platform_data['gaode'][restaurant_name], date_columns)   
                 
             # Remove columns where the column name is NaN
             if len(updated_df.columns) > 4:
                 updated_df = updated_df.drop(updated_df.columns[[3, 4]], axis=1)
             
             # List of project names that should be converted to negative
-            negative_projects = ["抖音平台核销", 
+            negative_projects = ["抖音券平台核销", 
+                            "抖音买单平台核销",     
                             "美团结账平台核销", 
                             "美团券平台核销",
                             "微信结账平台核销",
@@ -415,6 +490,12 @@ def process_restaurant_folder(folder_path):
                             "招商莲藕|素食平台核销",
                             "广发平台核销",
                             "美味平台核销",
+                            "兴业买单平台核销",
+                            "兴业券平台核销",
+                            "消费券平台核销",
+                            "银联华丰汇平台核销",
+                            "交行平台核销",
+                            "高德平台核销",
             ]
 
             # Get all indices for these projects
@@ -448,7 +529,9 @@ def process_restaurant_folder(folder_path):
                           "|__银行卡相关_合计/平台差异",
                           "|__广发相关_合计/平台差异",
                           "|__美味相关_合计/平台差异",
-                          
+                          "|__兴业相关_合计/平台差异",
+                          "|__交行相关_合计/平台差异",
+                          "|__高德相关_合计/平台差异",
             ]
             
             # Load the workbook and apply formatting

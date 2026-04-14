@@ -1,4 +1,5 @@
 import pandas as pd
+import chardet
 
 def create_zhaoou_restaurant_name_mapping():
     """
@@ -35,6 +36,9 @@ def create_zhaoou_restaurant_name_mapping():
         "客家班（北滘悦然广场店）":"北滘美的店",
         "德润素食中山八店":"德润素食中山八店",
         "客家班·客家菜(长安万科店)" : "长安万科店",
+        "客家班·客家菜(虎门万达店)" : "虎门万达店",
+        "客家班·客家菜(长安万达店)" : "长安万达店",
+        
     }
     return mapping
 
@@ -42,26 +46,64 @@ def process_zhaoou_data(file_paths):
     """Process zhaoou payment data"""
     print("Processing zhaoou payment data...")
     
-    # reading excel file
-    file_path = file_paths[0]
-    file_path_gz = file_paths[1]
-    file_path_dg = file_paths[2]
-    df = pd.read_excel(file_path, sheet_name='验码明细记录', skiprows=1, header=0)
-    df_gz = pd.read_excel(file_path_gz, sheet_name='验码明细记录', skiprows=1, header=0)
-    df_dg = pd.read_excel(file_path_dg, sheet_name='验码明细记录', skiprows=1, header=0)
+    # Handle both single file and multiple files
+    if isinstance(file_paths, str):
+        file_paths = [file_paths]
     
-    print(f"File {file_path} data shape: {df.shape}")
-    print(f"File {file_path_gz} data shape: {df_gz.shape}")
-    print(f"File {file_path_dg} data shape: {df_dg.shape}")
-    # Filter for different 商品名称 (客家班·筒骨洪湖莲藕煲一份(单品))
-    LO_df_gz = df_gz[df_gz['商品名称'] == '客家班·筒骨洪湖莲藕煲一份(单品)'].copy()        
+    all_dfs = []
     
-    df['门店名称'] = '德润素食中山八店'
+    # Read all Excel files
+    for i, file_path in enumerate(file_paths):
+        print(f"Reading file: {file_path}")
+        df = pd.read_excel(file_path, sheet_name='验码明细记录', skiprows=1, header=0)
+        if i == 0:
+            print("处理“德润素食门店数据统计”表格格式...")
+            
+            # Add two column in the front
+            df.insert(0, '门店号', '001')
+            df.insert(1, '门店名称', '德润素食中山八店')
+            # Remove one useless column
+            df = df.drop(columns=['客户购买金额'], errors = 'ignore')
+        print(f"File {file_path} data shape: {df.shape}")
+        all_dfs.append(df)
     
-    all_dfs = [df, LO_df_gz, df_dg]
     # Combine all dataframes
-    zhaoou_df = pd.concat(all_dfs, ignore_index=True)
+    combined_df = pd.concat(all_dfs, ignore_index=True)
+    zhaoou_df = combined_df[combined_df['验证方式'] != '一招过'].copy() 
     print(f"Combined data shape: {zhaoou_df.shape}")
+    
+    # # reading excel file
+    # file_path = file_paths[0]
+    # file_path_gz = file_paths[1]
+    # file_path_dg = file_paths[2]
+    # df = pd.read_excel(file_path, sheet_name='验码明细记录', skiprows=1, header=0)
+    # df_gz = pd.read_excel(file_path_gz, sheet_name='验码明细记录', skiprows=1, header=0)
+    # df_dg = pd.read_excel(file_path_dg, sheet_name='验码明细记录', skiprows=1, header=0)
+    
+    # # Detect encoding for GZ(csv)
+    # with open(file_path, 'rb') as f:
+    #     result = chardet.detect(f.read())
+    #     encoding = result['encoding']
+        
+    # print(f"Detected encoding: {encoding}")
+
+    # # Read with detected encoding for GZ
+    # df_gz = pd.read_csv(file_path_gz, encoding=encoding)
+    
+    # print(f"File {file_path} data shape: {df.shape}")
+    # print(f"File {file_path_gz} data shape: {df_gz.shape}")
+    # print(f"File {file_path_dg} data shape: {df_dg.shape}")
+    # Filter for different 商品名称 (客家班·筒骨洪湖莲藕煲一份(单品))
+    # LO_df_gz = df_gz[df_gz['商品名称'] == '客家班·筒骨洪湖莲藕煲一份(单品)'].copy()
+    # nmc_df_gz = df_gz[df_gz['商品名称'] == '客家班冷萃鸭屎香柠檬茶一杯(单品)'].copy()        
+    # df_gz_cl = df_gz[df_gz['验证方式'] != '一招过'].copy() 
+
+    # df['门店名称'] = '德润素食中山八店'
+    
+    # all_dfs = [df, df_gz_cl, df_dg]
+    # # Combine all dataframes
+    # zhaoou_df = pd.concat(all_dfs, ignore_index=True)
+    # print(f"Combined data shape: {zhaoou_df.shape}")
     
     mapping = create_zhaoou_restaurant_name_mapping()
     zhaoou_df['mapped_restaurant'] = zhaoou_df['门店名称'].map(mapping)

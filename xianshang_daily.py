@@ -44,7 +44,8 @@ def create_wechat_alipay_online_restaurant_name_mapping():
         "客家班松山湖店": "松山湖店",
         "客家班长安万达店": "长安万达店",
         "四哥酸菜鱼": "四哥酸菜鱼",
-        "德润素食中山八店": "德润素食中山八店"
+        "德润素食中山八店": "德润素食中山八店",
+        "客家班东城万达店" : "东城万达店"
     }
     return mapping
 
@@ -78,8 +79,8 @@ def process_wechat_online_data(file_path):
     grouped = {}
     for restaurant in wechat_df['mapped_restaurant'].unique():
         restaurant_data = wechat_df[wechat_df['mapped_restaurant'] == restaurant]
-        # Use the 微信支付 column for WeChat payments
-        daily_summary = restaurant_data.groupby('date')['微信支付'].sum().reset_index()
+        # Use the 微信 column for WeChat payments
+        daily_summary = restaurant_data.groupby('date')['微信'].sum().reset_index()
         daily_summary.columns = ['date', 'amount']
         grouped[restaurant] = daily_summary
         print(f"WeChat online {restaurant}: {daily_summary['amount'].sum():.2f}")
@@ -116,8 +117,8 @@ def process_alipay_online_data(file_path):
     grouped = {}
     for restaurant in zfb_df['mapped_restaurant'].unique():
         restaurant_data = zfb_df[zfb_df['mapped_restaurant'] == restaurant]
-        # Use the 支付宝支付 column for Alipay payments
-        daily_summary = restaurant_data.groupby('date')['支付宝支付'].sum().reset_index()
+        # Use the 支付宝 column for Alipay payments
+        daily_summary = restaurant_data.groupby('date')['支付宝'].sum().reset_index()
         daily_summary.columns = ['date', 'amount']
         grouped[restaurant] = daily_summary
         print(f"Alipay online {restaurant}: {daily_summary['amount'].sum():.2f}")
@@ -132,8 +133,8 @@ def process_wechat_alipay_online_data(file_path):
     mapping = create_wechat_alipay_online_restaurant_name_mapping()
     
     # Filter for different payment methods
-    wechat_df = df[df['支付方式'] == '微信支付'].copy()
-    zfb_df = df[df['支付方式'] == '支付宝支付'].copy()
+    wechat_df = df[df['支付方式'] == '微信'].copy()
+    zfb_df = df[df['支付方式'] == '支付宝'].copy()
     
     results = {}
     
@@ -147,8 +148,8 @@ def process_wechat_alipay_online_data(file_path):
         wechat_grouped = {}
         for restaurant in wechat_df['mapped_restaurant'].unique():
             restaurant_data = wechat_df[wechat_df['mapped_restaurant'] == restaurant]
-            # Use the 微信支付 column for WeChat payments
-            daily_summary = restaurant_data.groupby('date')['微信支付'].sum().reset_index()
+            # Use the 微信 column for WeChat payments
+            daily_summary = restaurant_data.groupby('date')['微信'].sum().reset_index()
             daily_summary.columns = ['date', 'amount']
             wechat_grouped[restaurant] = daily_summary
             print(f"WeChat online {restaurant}: {daily_summary['amount'].sum():.2f}")
@@ -165,8 +166,8 @@ def process_wechat_alipay_online_data(file_path):
         alipay_grouped = {}
         for restaurant in zfb_df['mapped_restaurant'].unique():
             restaurant_data = zfb_df[zfb_df['mapped_restaurant'] == restaurant]
-            # Use the 支付宝支付 column for Alipay payments
-            daily_summary = restaurant_data.groupby('date')['支付宝支付'].sum().reset_index()
+            # Use the 支付宝 column for Alipay payments
+            daily_summary = restaurant_data.groupby('date')['支付宝'].sum().reset_index()
             daily_summary.columns = ['date', 'amount']
             alipay_grouped[restaurant] = daily_summary
             print(f"Alipay online {restaurant}: {daily_summary['amount'].sum():.2f}")
@@ -183,10 +184,10 @@ def get_wechat_alipay_online_payment_methods(file_path):
     for method in payment_methods:
         count = len(df[df['支付方式'] == method])
         # Use appropriate column based on payment method
-        if method == '微信支付':
-            amount = df[df['支付方式'] == method]['微信支付'].sum()
-        elif method == '支付宝支付':
-            amount = df[df['支付方式'] == method]['支付宝支付'].sum()
+        if method == '微信':
+            amount = df[df['支付方式'] == method]['微信'].sum()
+        elif method == '支付宝':
+            amount = df[df['支付方式'] == method]['支付宝'].sum()
         else:
             amount = 0  # For other payment methods
         print(f"  {method}: {count} records, {amount:.2f} amount")
@@ -201,8 +202,8 @@ def get_wechat_alipay_online_stores(file_path):
         store_data = df[df['门店名称'] == store]
         count = len(store_data)
         # Calculate total amount using appropriate columns
-        wechat_amount = store_data[store_data['支付方式'] == '微信支付']['微信支付'].sum()
-        alipay_amount = store_data[store_data['支付方式'] == '支付宝支付']['支付宝支付'].sum()
+        wechat_amount = store_data[store_data['支付方式'] == '微信']['微信'].sum()
+        alipay_amount = store_data[store_data['支付方式'] == '支付宝']['支付宝'].sum()
         total_amount = wechat_amount + alipay_amount
         print(f"  {store}: {count} records, {total_amount:.2f} amount (WeChat: {wechat_amount:.2f}, Alipay: {alipay_amount:.2f})")
     return stores
@@ -216,8 +217,8 @@ def analyze_wechat_alipay_online_data(file_path):
     print(f"Date range: {df['创建时间'].min()} to {df['创建时间'].max()}")
     
     # Calculate total amounts using appropriate columns
-    wechat_total = df[df['支付方式'] == '微信支付']['微信支付'].sum()
-    alipay_total = df[df['支付方式'] == '支付宝支付']['支付宝支付'].sum()
+    wechat_total = df[df['支付方式'] == '微信']['微信'].sum()
+    alipay_total = df[df['支付方式'] == '支付宝']['支付宝'].sum()
     total_amount = wechat_total + alipay_total
     
     print(f"Total WeChat amount: {wechat_total:.2f}")

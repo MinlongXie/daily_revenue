@@ -44,6 +44,7 @@ def create_chongzhi_restaurant_name_mapping():
         "客家班佛山禅城新DNA店":"佛山禅城新DNA店",
         "客家班大良悦然店":"大良悦然店",
         "客家班北滘美的店":"北滘美的店",
+        "客家班东城万达店":"东城万达店"
     }
     return mapping
 
@@ -92,7 +93,7 @@ def process_chongzhi_zfb_data(file_path):
     df = pd.read_excel(file_path)
     
     # Filter for zfb payments only
-    zfb_df = df[df['支付方式'] == '支付宝'].copy()
+    zfb_df = df[df['支付方式'].isin(['支付宝', '支付宝充值'])].copy()
     
     if zfb_df.empty:
         print("No zfb  payment data found")
@@ -130,7 +131,7 @@ def process_chongzhi_wx_data(file_path):
     df = pd.read_excel(file_path)
     
     # Filter for wx payments only
-    wx_df = df[df['支付方式'] == '微信'].copy()
+    wx_df = df[df['支付方式'].isin(['微信', '微信充值'])].copy()
     
     if wx_df.empty:
         print("No wx  payment data found")
